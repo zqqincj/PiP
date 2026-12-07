@@ -86,13 +86,22 @@ class ViewController: UIViewController, AVPictureInPictureControllerDelegate {
         }
     }
     
+    // 兼容视频扩展名大小写不一致（.MP4 / .mp4）
+    private func videoURL(named name: String) -> URL? {
+        return Bundle.main.url(forResource: name, withExtension: "MP4")
+            ?? Bundle.main.url(forResource: name, withExtension: "mp4")
+    }
+
     // 配置播放器
     private func setupPlayer() {
         playerLayer = AVPlayerLayer()
         playerLayer.frame = .init(x: 90, y: 90, width: 200, height: 150)
-        
-        let mp4Video = Bundle.main.url(forResource: "竖向视频", withExtension: "MP4")
-        let asset = AVAsset.init(url: mp4Video!)
+
+        guard let mp4Video = videoURL(named: "竖向视频") else {
+            print("视频资源缺失：竖向视频")
+            return
+        }
+        let asset = AVAsset(url: mp4Video)
         let playerItem = AVPlayerItem.init(asset: asset)
         
         let player = AVPlayer.init(playerItem: playerItem)
@@ -200,8 +209,11 @@ class ViewController: UIViewController, AVPictureInPictureControllerDelegate {
         } else {
             videoName = "竖向视频"
         }
-        let mp4Video = Bundle.main.url(forResource: videoName, withExtension: "MP4")
-        let asset = AVAsset.init(url: mp4Video!)
+        guard let mp4Video = videoURL(named: videoName) else {
+            print("视频资源缺失：\(videoName)")
+            return
+        }
+        let asset = AVAsset(url: mp4Video)
         let playerItem = AVPlayerItem.init(asset: asset)
         
         playerLayer.player!.replaceCurrentItem(with: playerItem)
@@ -217,8 +229,11 @@ class ViewController: UIViewController, AVPictureInPictureControllerDelegate {
         
         let currentItem = playerLayer.player?.currentItem
         
-        let mp4Video = Bundle.main.url(forResource: "方形视频", withExtension: "MP4")
-        let asset = AVAsset.init(url: mp4Video!)
+        guard let mp4Video = videoURL(named: "方形视频") else {
+            print("视频资源缺失：方形视频")
+            return
+        }
+        let asset = AVAsset(url: mp4Video)
         let playerItem = AVPlayerItem.init(asset: asset)
         
         playerLayer.player!.replaceCurrentItem(with: playerItem)
